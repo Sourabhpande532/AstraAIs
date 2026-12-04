@@ -37,6 +37,24 @@ const validateNameField = (value: string, isLoginMode: boolean): string => {
   return '';
 };
 
+const VALID_TLDS = new Set(
+  (
+    'com org net edu gov mil int info biz name pro aero coop museum asia jobs mobi tel travel cat post ' +
+    'academy agency app art bio blog care center cloud club codes college company design dev digital eco ' +
+    'email engineering finance fit fun global group health icu ink institute law legal life link live media ' +
+    'network news one online page run school services shop site software solutions space store studio support ' +
+    'systems team tech today top university vip wiki win work world xyz zone ' +
+    'ac ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt ' +
+    'bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et ' +
+    'eu fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il ' +
+    'im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc ' +
+    'md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa ' +
+    'pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss ' +
+    'st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ' +
+    'ws ye yt za zm zw'
+  ).split(' ')
+);
+
 const isValidEmail = (email: string): boolean => {
   if (!email || email.length > 254) return false;
 
@@ -73,8 +91,8 @@ const isValidEmail = (email: string): boolean => {
     }
   }
 
-  const tld = labels[labels.length - 1];
-  return /^[a-zA-Z]{2,}$/.test(tld);
+  const tld = labels[labels.length - 1].toLowerCase();
+  return VALID_TLDS.has(tld);
 };
 
 const validateEmailField = (value: string): string => {
