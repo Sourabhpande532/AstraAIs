@@ -37,10 +37,50 @@ const validateNameField = (value: string, isLoginMode: boolean): string => {
   return '';
 };
 
+const isValidEmail = (email: string): boolean => {
+  if (!email || email.length > 254) return false;
+
+  const atIndex = email.indexOf('@');
+  if (atIndex <= 0 || atIndex !== email.lastIndexOf('@')) return false;
+
+  const local = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+
+  if (
+    !local ||
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)
+  ) {
+    return false;
+  }
+
+  if (!domain || domain.length > 253) return false;
+  const labels = domain.split('.');
+  if (labels.length < 2) return false;
+
+  for (const label of labels) {
+    if (
+      !label ||
+      label.length > 63 ||
+      label.startsWith('-') ||
+      label.endsWith('-') ||
+      !/^[a-zA-Z0-9-]+$/.test(label)
+    ) {
+      return false;
+    }
+  }
+
+  const tld = labels[labels.length - 1];
+  return /^[a-zA-Z]{2,}$/.test(tld);
+};
+
 const validateEmailField = (value: string): string => {
   const trimmed = value.trim();
   if (!trimmed) return 'Company email is required.';
-  if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+  if (!isValidEmail(trimmed)) {
     return 'Please enter a valid email address (e.g. jane@company.com).';
   }
   return '';

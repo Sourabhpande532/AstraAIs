@@ -1,17 +1,65 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
+const INVALID_EMAIL_MESSAGE = 'Please enter a valid email address (e.g. jane@company.com).';
+
+const isValidEmail = (email) => {
+  if (typeof email !== 'string') return false;
+  const trimmed = email.trim();
+  if (!trimmed || trimmed.length > 254) return false;
+
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0 || atIndex !== trimmed.lastIndexOf('@')) return false;
+
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+
+  if (
+    !local ||
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)
+  ) {
+    return false;
+  }
+
+  if (!domain || domain.length > 253) return false;
+  const labels = domain.split('.');
+  if (labels.length < 2) return false;
+
+  for (const label of labels) {
+    if (
+      !label ||
+      label.length > 63 ||
+      label.startsWith('-') ||
+      label.endsWith('-') ||
+      !/^[a-zA-Z0-9-]+$/.test(label)
+    ) {
+      return false;
+    }
+  }
+
+  const tld = labels[labels.length - 1];
+  return /^[a-zA-Z]{2,}$/.test(tld);
+};
+
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'secret123', { expiresIn: '30d' });
 };
 
 const loginUser = async (req, res) => {
   try {
-    const email = req.body.email ? String(req.body.email).trim() : '';
-    const password = req.body.password ? String(req.body.password) : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Please enter both email and password' });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ message: INVALID_EMAIL_MESSAGE });
     }
 
     const user = await User.findOne({ email });
@@ -35,12 +83,16 @@ const loginUser = async (req, res) => {
 
 const registerUser = async (req, res) => {
   try {
-    const name = req.body.name ? String(req.body.name).trim() : '';
-    const email = req.body.email ? String(req.body.email).trim() : '';
-    const password = req.body.password ? String(req.body.password) : '';
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Please provide name, email, and password' });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({ message: INVALID_EMAIL_MESSAGE });
     }
 
     const userExists = await User.findOne({ email });
